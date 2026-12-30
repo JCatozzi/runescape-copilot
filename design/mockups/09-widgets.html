@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Build your own board</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{--bg:#e9ecef;--card:#fff;--ink:#1b2530;--line:#aab4be;--acc:#d6401f;--accink:#fff;--up:#0a6b45;--down:#b3261e;--r:16px;--font:"Segoe UI",system-ui,sans-serif}
+main{padding:12px max(16px,3vw)}.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}h1{font-size:32px}
+#b{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.w{background:var(--card);border-radius:20px;padding:20px}.w.hot{background:#d6401f;color:#fff;--up:#fff;--down:#fff}
+.w h2{font-size:17px;margin-bottom:10px}.big{font-size:42px;font-weight:700;line-height:1.1}
+.r{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+.ed{display:flex;gap:6px;margin-bottom:12px}.ed button{flex:1}
+#add{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<header class="top"><strong>Copilot</strong><span data-auth></span></header>
+<main><div class="hd"><h1>Your board</h1><button class="btn" id="e" aria-pressed="false">Edit board</button></div><div id="add"></div><div id="b"></div></main>
+<p class="foot">Mockup. Prices are an OSRS Wiki snapshot from 29 December 2026; hourly rates are placeholder estimates. Not affiliated with Jagex.</p>
+<script src="mock.js"></script><script>{
+const {k,p,rows,plan,init,methods}=MOCK,$=i=>document.getElementById(i),K='osrs-mock-board';let edit=false,ord=['best','top','goal','xp','prices','limits'];
+const list=(a,f)=>a.map(m=>`<div class="r num"><span>${m.name}</span>${f(m)}</div>`).join('')||'<p>No methods match.</p>',ok=()=>rows().filter(m=>m.lvl<=p.level);
+const W={best:['Best for you',()=>{const m=ok()[0];return m?`<div class="big">${m.name}</div><p>${k(m.gph,1)} gp and ${k(m.xph)} XP an hour</p>`:'<p>No methods match.</p>'}],
+top:['Your ranking',()=>list(ok().slice(0,5),m=>`<b class="${m.gp<0?'down':'up'}">${k(m.gph,1)}</b>`)],
+goal:['Goal',()=>{const s=plan();return `<div class="big">${p.level} to ${p.goal}</div><p>${s.some(x=>!x.m)?'No method covers every level':k(s.reduce((a,x)=>a+x.hours,0))+' hours, '+k(s.reduce((a,x)=>a+x.gp,0),1)+' gp'}</p>`}],
+xp:['Fastest XP',()=>list(ok().sort((a,b)=>b.xph-a.xph).slice(0,4),m=>`<b>${k(m.xph)}/h</b>`)],
+prices:['Material prices',()=>[...new Map(methods.flatMap(m=>m.ins).map(i=>[i[0],i[1]]))].slice(0,5).map(i=>`<div class="r num"><span>${i[0]}</span><b>${i[1].toLocaleString('en-US')} gp</b></div>`).join('')],
+limits:['Buy limits run out first',()=>list(ok().filter(m=>m.limited).sort((a,b)=>a.limitMin-b.limitMin).slice(0,4),m=>`<b>${m.limitMin} min</b>`)]};
+try{const s=JSON.parse(localStorage.getItem(K));if(Array.isArray(s))ord=s.filter(i=>W[i])}catch{}
+const draw=()=>{$('e').textContent=edit?'Done':'Edit board';$('e').setAttribute('aria-pressed',edit);
+$('add').innerHTML=edit?Object.keys(W).filter(i=>!ord.includes(i)).map(i=>`<button class="btn" data-a="add" value="${i}">Add ${W[i][0].toLowerCase()}</button>`).join(''):'';
+$('b').innerHTML=ord.map((i,n)=>`<section class="w ${i==='best'?'hot':''}">${edit?`<div class="ed"><button class="btn" data-a="up" value="${i}" ${n?'':'disabled'}>Move earlier</button><button class="btn" data-a="del" value="${i}">Remove</button></div>`:''}<h2>${W[i][0]}</h2>${W[i][1]()}</section>`).join('')||'<p>Your board is empty. Choose Edit board to add something.</p>'};
+$('e').onclick=()=>{edit=!edit;draw()};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=b.value,n=ord.indexOf(i);if(b.dataset.a==='add')ord.push(i);if(b.dataset.a==='del')ord.splice(n,1);if(b.dataset.a==='up')ord.splice(n-1,2,i,ord[n-1]);try{localStorage.setItem(K,JSON.stringify(ord))}catch{}draw()});init(draw);
+}</script>
+
+</body>
+</html>

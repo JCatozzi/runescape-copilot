@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Profit and XP map</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{--bg:#0a2540;--card:#12355a;--ink:#fff;--line:#4d7299;--acc:#ff7a9f;--accink:#0a2540;--up:#8fd3ff;--down:#ffb3c6;--r:6px;--font:"Segoe UI",system-ui,sans-serif}
+.g{display:grid;grid-template-columns:1fr 340px;gap:28px;padding:16px max(16px,3vw)}
+h1{font-size:clamp(30px,4vw,44px);font-weight:300;margin-bottom:16px}
+#m{position:relative;height:min(62vh,560px);min-height:380px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);margin:20px 0 34px}
+#m button{position:absolute;transform:translate(-50%,50%);width:28px;height:28px;border-radius:50%;border:2px solid #0a2540;background:#8fd3ff;padding:0}
+#m button::after{content:"";position:absolute;inset:-10px}
+#m button.lock{background:transparent;border:2px dashed #8fd3ff}
+#m button[aria-pressed=true]{background:var(--acc);width:40px;height:40px;z-index:2}
+#z{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-size:13px}
+.ax{position:absolute;font-size:14px}
+aside{background:var(--card);padding:24px;align-self:start;display:grid;gap:14px}
+aside h2{font-size:26px;font-weight:400}dl{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0}dd{margin:0;text-align:right}
+#m span.n{position:absolute;white-space:nowrap;font-size:13px;pointer-events:none;top:50%;left:calc(100% + 6px);transform:translateY(-50%)}#m .L span.n{left:auto;right:calc(100% + 6px)}#m .T span.n{left:50%;top:-14px;transform:translate(-50%,-50%)}#m .B span.n{left:50%;top:calc(100% + 12px);transform:translate(-50%,-50%)}
+@media(max-width:860px){.g{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><strong>Copilot</strong><span data-auth></span></header>
+<div class="g"><main><h1>Money up, XP right</h1><div data-seg="style"></div><div id="m"></div><p class="fine">Dashed circles are above your level. Heights are compressed so big losses still fit.</p></main><aside id="d" aria-live="polite"></aside></div>
+<p class="foot">Mockup. Prices are an OSRS Wiki snapshot from 29 December 2026; hourly rates are placeholder estimates. Not affiliated with Jagex.</p>
+<script src="mock.js"></script><script>{
+const {k,p,rows,methods,init,STYLES}=MOCK,$=i=>document.getElementById(i);let sel;
+const f=v=>Math.sign(v)*Math.log10(1+Math.abs(v)/5e4),ys=methods.map(m=>f(m.gph)),lo=Math.min(...ys),hi=Math.max(...ys),mx=Math.max(...methods.map(m=>m.xph));
+const y=v=>6+88*(f(v)-lo)/(hi-lo),draw=()=>{const r=rows(),m=r.find(x=>x.id===sel)||r[0];
+$('m').innerHTML=`<div id="z" style="bottom:${y(0)}%">Break even</div><span class="ax" style="right:0;bottom:-28px">More XP an hour</span><span class="ax" style="left:8px;top:-4px">More profit</span>`+r.map(x=>`<button value="${x.id}" aria-label="${x.name}" title="${x.name}" aria-pressed="${x===m}" class="${x.lvl>p.level?"lock":""} ${{headless:"B",yewu:"T",maple:"B",mith:"L",addy:"L",broad:"B",ame:"T",rune:"L"}[x.id]||""}" style="left:${4+90*x.xph/mx}%;bottom:${y(x.gph)}%"><span class="n">${x.name}</span></button>`).join('');
+$('d').innerHTML=m?`<h2>${m.name}</h2><p>${m.lvl>p.level?`Unlocks at level ${m.lvl}`:'Available now'}</p><dl class="num"><dt>GP an hour<dd class="${m.gp<0?'down':'up'}">${k(m.gph,1)}</dd><dt>XP an hour<dd>${k(m.xph)}</dd><dt>GP per XP<dd>${k(m.gpxp,1)}</dd><dt>Style<dd>${STYLES[m.style]}</dd><dt>Speed<dd>${m.tick}</dd></dl><p>${m.limited?`One buy limit lasts ${m.limitMin} minutes.`:'Buy limits will not slow you down.'}</p>`:'No methods match.'};
+$('m').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.value;draw()}};init(draw);
+}</script>
+
+</body>
+</html>

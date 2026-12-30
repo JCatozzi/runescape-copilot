@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Head to head</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{--bg:#f3eef8;--card:#fff;--ink:#24123a;--line:#b9a8cc;--acc:#5b2a91;--accink:#fff;--up:#14633d;--down:#ad2020;--r:10px;--font:Georgia,"Times New Roman",serif}
+main{padding:16px max(16px,4vw)}h1{font-size:clamp(30px,4vw,46px);margin:12px 0 24px}
+.c{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink)}
+.c>div{padding:24px;background:#fff}.c>div+div{background:#24123a;color:#fff;--up:#9be8bd;--down:#ffb4a8;--card:#3a2357;--ink:#fff}
+.c select{font-size:20px;font-weight:700;margin-bottom:20px}
+.m{margin-bottom:18px}.m b{font-size:30px;display:block}.t{height:12px;background:#8886}.t i{display:block;height:100%;background:#9a5fd6}
+#v{font-size:22px;margin:24px 0;max-width:60ch}
+@media(max-width:600px){.c>div{padding:14px}.c select{font-size:16px;padding:8px 4px}.m b{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="top"><strong>Copilot</strong><span data-auth></span></header>
+<main><h1 id="t">Compare two methods</h1><div class="c"><div><select id="s0" aria-label="First method"></select><div id="d0"></div></div><div><select id="s1" aria-label="Second method"></select><div id="d1"></div></div></div><p id="v" aria-live="polite"></p></main>
+<p class="foot">Mockup. Prices are an OSRS Wiki snapshot from 29 December 2026; hourly rates are placeholder estimates. Not affiliated with Jagex.</p>
+<script src="mock.js"></script><script>{
+const {k,p,methods,init,STYLES}=MOCK,$=i=>document.getElementById(i),pick=['yewu','yew'];
+[0,1].forEach(n=>{$('s'+n).innerHTML=methods.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');$('s'+n).value=pick[n];$('s'+n).onchange=e=>{pick[n]=e.target.value;draw()}});
+const bar=(l,v,o,s)=>`<div class="m num">${l}<b class="${s?v<0?'down':'up':''}">${k(v,s)}</b><div class="t"><i style="width:${100*Math.abs(v)/Math.max(Math.abs(v),Math.abs(o),1)}%"></i></div></div>`;
+const draw=()=>{const r=pick.map(i=>methods.find(m=>m.id===i));
+r.forEach((m,n)=>{const o=r[1-n];$('d'+n).innerHTML=bar('GP an hour',m.gph,o.gph,1)+bar('XP an hour',m.xph,o.xph)+bar('Cost an hour',m.cost*m.aph,o.cost*o.aph)+`<p>${STYLES[m.style]}, ${m.tick.toLowerCase()}</p><p>${m.lvl>p.level?'Unlocks at level '+m.lvl:'Available at your level'}</p><p>${m.limited?`Buy limit lasts ${m.limitMin} min`:'Not held back by buy limits'}</p>`});
+const [a,b]=r,g=a.gph>=b.gph?a:b,x=a.xph>=b.xph?a:b;$('v').textContent=a===b?'Pick two different methods to compare.':`${g.name} makes ${k(Math.abs(a.gph-b.gph))} more gp an hour. ${a.xph===b.xph?'XP is the same.':`${x.name} gives ${k(Math.abs(a.xph-b.xph))} more XP an hour.`}`};init(draw);
+}</script>
+
+</body>
+</html>

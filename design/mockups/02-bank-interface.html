@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Game interface</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{--bg:#2b251d;--card:#483f33;--ink:#fff3d6;--line:#7b6c55;--acc:#ff981f;--accink:#21180a;--up:#5dff5d;--down:#ff9a8c;--r:2px;--font:Verdana,Geneva,sans-serif}
+body{font-size:15px}
+.top{background:#3a3227;border-bottom:3px solid #17130d}
+.g{display:grid;grid-template-columns:350px 1fr;gap:16px;padding:16px max(16px,3vw);max-width:1240px;margin:auto}
+.pan{background:#483f33;border:3px solid #17130d;box-shadow:inset 0 0 0 2px #7b6c55;padding:16px}
+h1{font-size:24px;color:var(--acc)}h2{font-size:17px;color:var(--acc);margin-bottom:10px}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.skills button{min-height:44px;border:1px solid #17130d;background:#383127;font-size:13px;letter-spacing:-.3px;padding:2px}
+.skills button[aria-pressed=true]{background:var(--acc);color:#21180a}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}
+.slots button{background:#383127;border:1px solid #17130d;padding:12px 8px;min-height:92px;text-align:left}
+.slots button[aria-pressed=true]{outline:2px solid var(--acc)}
+.slots b{display:block;font-weight:400}.lock{opacity:.6}
+.chat{background:#d8c9a3;color:#1c1508;border:3px solid #17130d;padding:16px;margin-top:16px}
+.chat .up{color:#0b5a1e}.chat .down{color:#8f1d12}
+@media(max-width:760px){.g{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><strong>Copilot</strong><span data-auth></span></header>
+<div class="g"><section class="pan"><h2>Skills</h2><div class="skills" id="s"></div></section>
+<div><section class="pan"><h1 id="t">Fletching</h1><div data-seg="style" style="margin-top:12px"></div><div class="slots" id="b"></div></section>
+<section class="chat" id="c" aria-live="polite"></section></div></div>
+<p class="foot">Mockup. Prices are an OSRS Wiki snapshot from 29 December 2026; hourly rates are placeholder estimates. Not affiliated with Jagex.</p>
+<script src="mock.js"></script><script>{
+const {k,p,rows,init,esc,STYLES}=MOCK,$=i=>document.getElementById(i);let sel,skill='Fletching';
+const S=['Attack','Hitpoints','Mining','Strength','Agility','Smithing','Defence','Herblore','Fishing','Ranged','Thieving','Cooking','Prayer','Crafting','Firemaking','Magic','Fletching','Woodcutting','Runecraft','Slayer','Farming','Construction','Hunter','Sailing'];
+const draw=()=>{$('t').textContent=skill;$('s').innerHTML=S.map(x=>`<button value="${x}" aria-pressed="${x===skill}">${x}</button>`).join('');
+if(skill!=='Fletching'){$('b').innerHTML='';$('c').textContent=skill+' has no sample data in this mockup. Pick Fletching to see methods.';return}
+const r=rows(),m=r.find(x=>x.id===sel)||r[0];
+$('b').innerHTML=r.map(x=>`<button value="${x.id}" aria-pressed="${x===m}" class="${x.lvl>p.level?'lock':''}"><b>${x.name}</b><span class="${x.gp<0?'down':'up'}">${k(x.gph,1)}/h</span></button>`).join('');
+$('c').innerHTML=m?`<b>${esc(p.player)}, ${m.lvl>p.level?`you need level ${m.lvl} for this.`:'you can make this now.'}</b><p>${m.name}: buy ${m.ins.map(i=>`${i[0]} at ${i[1]} gp`).join(' and ')}, sell at ${m.sell} gp.</p><p>${STYLES[m.style]}, ${m.tick.toLowerCase()}. ${k(m.xph)} XP and <span class="${m.gp<0?'down':'up'}">${k(m.gph,1)} gp</span> an hour.</p>`:'No methods match.'};
+$('s').onclick=e=>{const b=e.target.closest('button');if(b){skill=b.value;draw()}};
+$('b').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.value;draw()}};init(draw);
+}</script>
+
+</body>
+</html>

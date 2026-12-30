@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>One best answer</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{--bg:#ffe600;--card:#fff;--ink:#111;--line:#111;--acc:#111;--accink:#fff;--up:#111;--down:#a31212;--r:0px;--font:"Arial Black","Segoe UI Black",Arial,sans-serif}
+main{padding:3vw max(16px,6vw) 40px}
+.q{font-size:clamp(26px,4.4vw,54px);line-height:1.35;max-width:22em}
+.q input,.q select{display:inline-block;width:auto;font:inherit;background:transparent;border:0;border-bottom:5px solid;padding:0 4px;height:auto}
+.q input{width:2.6em}.q option{font-size:18px}
+.a{background:#111;color:#fff;margin-top:36px;padding:clamp(20px,4vw,48px);display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px;align-items:end}
+.a strong{display:block;font-size:clamp(30px,4.6vw,58px);line-height:1.05}.a p{font-family:Arial,sans-serif;font-weight:400}
+.a .f{font-size:clamp(26px,3vw,40px)}
+#n{font-family:Arial,sans-serif;font-weight:400;margin:20px 0}
+@media(max-width:700px){.a{grid-template-columns:1fr 1fr}.a>:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="top"><strong>Copilot</strong><span data-auth></span></header>
+<main><h1 class="q">I’m level <input aria-label="Fletching level" data-pref="level" type="number" min="1" max="99"> in Fletching, playing <select aria-label="Play style" data-pref="style"><option value="any">any style</option><option value="afk">AFK</option><option value="relaxed">relaxed</option><option value="intense">click-heavy</option></select> and I want <select aria-label="Goal" data-pref="sort"><option value="gp">the most money</option><option value="xp">the fastest XP</option><option value="gpxp">the cheapest XP</option></select></h1>
+<section class="a" id="a" aria-live="polite"></section><p id="n"></p><button class="btn main" id="x">Show me another</button></main>
+<p class="foot">Mockup. Prices are an OSRS Wiki snapshot from 29 December 2026; hourly rates are placeholder estimates. Not affiliated with Jagex.</p>
+<script src="mock.js"></script><script>{
+const {k,p,rows,init,STYLES}=MOCK,$=i=>document.getElementById(i);let i=0,key;
+const draw=()=>{const q=[p.level,p.style,p.sort].join();if(q!==key){key=q;i=0}const r=rows().filter(m=>m.lvl<=p.level),m=r[i%r.length];
+$('x').hidden=r.length<2;$('a').innerHTML=m?`<div><p>${i%r.length?'Choice '+(i%r.length+1):'Best choice'}</p><strong>${m.name}</strong></div><div><p>GP an hour</p><span class="f">${k(m.gph,1)}</span></div><div><p>XP an hour</p><span class="f">${k(m.xph)}</span></div>`:'<strong>Nothing fits yet</strong>';
+$('n').textContent=m?`Buy ${m.ins.map(x=>x[0]).join(' and ')}. ${STYLES[m.style]}, ${m.tick.toLowerCase()}. ${m.limited?`One buy limit lasts ${m.limitMin} minutes.`:'Buy limits will not slow you down.'}`:'Try another play style or a higher level.'};
+$('x').onclick=()=>{i++;draw()};init(draw);
+}</script>
+
+</body>
+</html>

@@ -1,0 +1,33 @@
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{line-height:1.08;text-wrap:balance}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:12px max(16px,3vw)}
+.top>strong{font-size:19px}
+[data-auth]{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--r);background:transparent}
+.main{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+input,select{min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink)}
+label{display:grid;gap:4px;font-size:14px}
+label input,label select{font-size:16px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+[data-seg]{display:flex;flex-wrap:wrap;gap:4px}
+[data-seg] button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r);background:transparent}
+[data-seg] button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+dialog{width:min(440px,calc(100vw - 32px));border:1px solid var(--line);border-radius:calc(var(--r) + 4px);background:var(--card);color:var(--ink);padding:24px}
+dialog::backdrop{background:#000a}
+dialog form,[data-prefs-here],[data-login-here]{display:grid;gap:14px}
+.sso{display:flex;gap:10px;align-items:center;justify-content:center;min-height:48px;border-radius:8px;border:1px solid #747775;font-weight:600;width:100%}
+.google{background:#fff;color:#1f1f1f}.apple{background:#000;color:#fff;border-color:#000}.mail{background:transparent}
+.fine{font-size:13px;opacity:.8}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+.scroll{overflow-x:auto}
+.foot{padding:20px max(16px,3vw);font-size:13px;opacity:.85}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

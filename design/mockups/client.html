@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Copilot game client</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{color-scheme:dark;--bg:#14100b;--card:#2f281f;--ink:#fff;--line:#6f614c;--acc:#ff981f;--accink:#1d1408;--up:#3dff3d;--down:#ff6a5c;--r:0px;--font:"Jersey 15","Trebuchet MS",sans-serif;
+--stone:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .13' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .06 0 0 0 0 .03 .9 .5 0 0 -.38'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+html,body{height:100%}body{font-size:20px;line-height:1.2;text-shadow:1px 1px 0 #000}
+button{text-shadow:inherit}input,select{background:#1f1a13;font-size:20px!important}label{font-size:19px}
+.stone{background:var(--stone),#5a4e3e;border:3px solid #17120c;box-shadow:inset 2px 2px 0 #8d7d65,inset -2px -2px 0 #362e23}
+.app{height:100%;display:grid;grid-template:minmax(0,1fr) 196px/minmax(0,1fr) minmax(480px,39vw)}
+.view{position:relative;overflow:hidden;border:3px solid #17120c}#gl{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.hud{position:absolute;inset:0;pointer-events:none;padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.hud h1{font-size:44px;font-weight:400;color:#ff0;text-shadow:3px 3px 0 #000}.hud p{font-size:23px;text-shadow:2px 2px 0 #000}
+#big{font-size:64px;line-height:.95;text-shadow:3px 3px 0 #000}
+.drop{position:absolute;left:0;top:0;font-size:32px;color:#ff0;text-shadow:2px 2px 0 #000;pointer-events:none;animation:up 1.500s linear forwards}@keyframes up{to{translate:0 -110px;opacity:0}}
+.side{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;padding:10px;gap:10px;min-height:0}
+.side .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.hd>strong{font-size:32px;font-weight:400;color:#ff981f}
+.btn,.tabs button{background:var(--stone),#4a4033;border:2px solid #17120c;box-shadow:inset 1px 1px 0 #8d7d65,inset -1px -1px 0 #2b241b;color:#ffcf7a;font-weight:400}
+.btn:hover,.tabs button:hover{color:#fff}.btn.main{background:#8a3b12;color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.tabs button{min-height:48px;font-size:22px}.tabs button[aria-selected=true]{background:#7d2417;color:#ff0}
+.pan{flex:1;min-height:0;overflow-y:auto;background:#3a3126;border:2px solid #17120c;box-shadow:inset 2px 2px 0 #211b13;padding:8px;scrollbar-color:#8d7d65 #211b13}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.rowx{border:2px solid #17120c;background:#493e30;margin-bottom:6px}.rowx.on{background:#5d4c2f;border-color:#ff981f}
+.sel{width:100%;display:grid;grid-template-columns:50px minmax(0,1fr) 92px 100px;gap:8px;align-items:center;text-align:left;background:none;border:0;padding:8px;min-height:66px}
+.sel svg{width:46px;height:46px}.sel b{font-weight:400;font-size:23px;color:#ff981f;display:block;line-height:1}.sel small{font-size:17px;color:#e6d8bd}
+.sel .v{text-align:right;font-size:27px;line-height:1}.sel .v small{display:block}
+.hit{animation:hit 1.400s}@keyframes hit{0%{background:#fff8}}
+.det{padding:4px 12px 12px;border-top:2px solid #17120c}.ln{display:flex;justify-content:space-between;gap:12px;padding:3px 0;color:#f3e7cd}.ln.t{color:#ff0;font-size:23px}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.act .btn{flex:1}
+.chat{grid-column:1;background:#cdbb93;color:#000;text-shadow:none;border:3px solid #17120c;box-shadow:inset 0 0 0 3px #a08c62;padding:12px 16px;display:flex;flex-direction:column;min-height:0}
+#log{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:21px}#log .g{color:#075c13}#log .b{color:#8c1408}#log .n{color:#0b1ea0}
+.chat p.fine{border-top:1px solid #7d6b45;padding-top:6px;margin-top:6px;font-size:16px;opacity:1}
+form.mk{display:grid;gap:10px}.it{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:6px;margin-bottom:6px}fieldset{border:2px solid #17120c;padding:10px;margin:0}legend{color:#ff981f;font-size:22px;padding:0 6px}
+#msg{color:#ff0;min-height:1.2em}
+dialog{border:3px solid #17120c;box-shadow:inset 2px 2px 0 #8d7d65;background:var(--stone),#5a4e3e}dialog h2{color:#ff981f;font-weight:400;font-size:30px}.sso{text-shadow:none;font-size:20px}.mail{color:#fff;border-color:#fff}
+@media(max-width:960px){html,body{height:auto}.app{height:auto;display:block}.view{height:46vh;min-height:320px}.chat{height:150px}.pan{overflow:visible}.hud h1{font-size:32px}#big{font-size:46px}.hud p{font-size:20px}}
+@media(max-width:500px){.sel{grid-template-columns:40px minmax(0,1fr) 72px 78px;gap:6px;padding:8px 6px}.sel svg{width:38px}.sel .v{font-size:23px}.hd>strong{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.drop,.hit{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="view"><canvas id="gl" aria-hidden="true"></canvas><div class="hud"><div><h1 id="nm"></h1><p id="rq"></p></div><div><div id="big" class="num"></div><p id="ses" class="num"></p></div></div></section>
+<aside class="side stone"><div class="hd"><strong>Copilot</strong><span data-auth></span></div>
+<div class="tabs" role="tablist"><button role="tab" value="fav">Favourites</button><button role="tab" value="add">Activities</button><button role="tab" value="new">Custom</button></div>
+<div class="pan" id="pan" role="tabpanel"></div><p id="px" role="status"></p></aside>
+<section class="chat"><div id="log" class="num"></div><p class="fine">Design mockup. Prices from the OSRS Wiki, after GE tax. Hourly speeds are placeholder estimates. Not affiliated with Jagex.</p></section>
+</div>
+<datalist id="dl"></datalist>
+<script src="mock.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="world.js"></script>
+<script>{
+const {k,esc,init}=MOCK,$=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,API='https://prices.runescape.wiki/api/v1/osrs/',N=n=>Math.round(n).toLocaleString('en-US');
+// id: [name, instant buy, instant sell, 4h limit]. Snapshot 29 Dec 2026, replaced by live prices on load.
+const I={995:['Coins',1,1,0],314:['Feather',3,2,30000],1777:['Bow string',138,133,13000],52:['Arrow shaft',2,1,7000],53:['Headless arrow',12,11,11000],1515:['Yew logs',84,83,12000],66:['Yew longbow (u)',249,240,10000],855:['Yew longbow',511,500,18000],1513:['Magic logs',697,676,12000],70:['Magic longbow (u)',750,743,10000],859:['Magic longbow',1177,1155,18000],823:['Adamant dart tip',193,189,20000],810:['Adamant dart',30,28,11000],25853:['Amethyst dart tip',338,330,11000],25849:['Amethyst dart',184,178,11000],561:['Nature rune',143,141,18000],9075:['Astral rune',138,137,25000],564:['Cosmic rune',115,112,18000],453:['Coal',141,139,13000],451:['Runite ore',10254,10200,4500],2363:['Runite bar',12130,12128,10000],6332:['Mahogany logs',62,61,11000],8782:['Mahogany plank',2078,2023,13000],1753:['Green dragonhide',1400,1393,13000],1745:['Green dragon leather',1797,1751,13000],1747:['Black dragonhide',3436,3400,11000],2509:['Black dragon leather',3965,3876,11000],434:['Clay',60,57,13000],1761:['Soft clay',103,99,13000],1127:['Rune platebody',39200,38804,70],9244:['Dragonstone bolts (e)',333,328,11000]};
+const M=(id,name,lvl,xp,style,aph,ins,out,look,say)=>({id,name,skill:'Magic',lvl,xp,style,unit:'cast',aph,ins,out,look,say}),F=(id,name,lvl,xp,style,unit,aph,ins,out,look,say)=>({id,name,skill:'Fletching',lvl,xp,style,unit,aph,ins,out,look,say}),alch=(id,item,gp)=>M(id,'High alch: '+item[0].toLowerCase(),55,65,'afk',1200,[[item[1],1],[561,1]],[[995,gp]],['coins','#ffcc33','rock','#ffb81f'],`You cast High Alchemy on the ${item[0].toLowerCase()}.`);
+const LIB=[alch('a1',['Magic longbow',859],1536),alch('a2',['Yew longbow',855],768),alch('a3',['Dragonstone bolts (e)',9244],637),alch('a4',['Rune platebody',1127],39000),
+M('plank','Plank Make: mahogany',86,90,'relaxed',1600,[[6332,1],[9075,2],[561,1],[995,1050]],[[8782,1]],['plank','#a5533a','tree','#3f8f4a'],'You turn the logs into a mahogany plank.'),
+M('tang','Tan Leather: green',78,81,'relaxed',1600,[[1753,5],[9075,2],[561,1]],[[1745,5]],['leather','#4f9a4a','rock','#35b06a'],'You tan five green dragonhides.'),
+M('tanb','Tan Leather: black',78,81,'relaxed',1600,[[1747,5],[9075,2],[561,1]],[[2509,5]],['leather','#4b4652','rock','#8a6bd0'],'You tan five black dragonhides.'),
+M('humid','Humidify clay',68,65,'relaxed',815,[[434,27],[9075,1]],[[1761,27]],['clay','#b98f68','rock','#3fa7f0'],'Rain falls and softens your clay.'),
+M('heat','Superheat: runite bar',43,53,'relaxed',1200,[[451,1],[453,8],[561,1]],[[2363,1]],['bar','#4fb7cf','rock','#26c0e6'],'You superheat the ore into a runite bar.'),
+F('yewu','Yew longbow (u)',70,75,'afk','bow',1700,[[1515,1]],[[66,1]],['bow','#8a5a2b','tree','#2f6b45'],'You carefully cut the wood into a longbow.'),
+F('mag','Magic longbow',85,91.5,'relaxed','bow',2400,[[70,1],[1777,1]],[[859,1]],['bow','#58d3e6','tree','#35c4d6'],'You add a string to the bow.'),
+F('yew','Yew longbow',70,75,'relaxed','bow',2400,[[66,1],[1777,1]],[[855,1]],['bow','#b07a3c','tree','#2f6b45'],'You add a string to the bow.'),
+F('addy','Adamant dart',67,150,'intense','10 darts',4000,[[823,10],[314,10]],[[810,10]],['dart','#5fae80','rock','#35b06a'],'You finish making ten darts.'),
+F('ame','Amethyst dart',90,210,'intense','10 darts',4000,[[25853,10],[314,10]],[[25849,10]],['dart','#b47cf0','rock','#a452f5'],'You finish making ten darts.')];
+const MOOD={relaxed:{top:'#2f7fd0',bot:'#bfe3f2',orb:'#fff3c4',dir:'#fff0cf',di:3,hemi:1.500,star:0,rain:0,fire:7},afk:{top:'#0a1036',bot:'#4c4f9c',orb:'#fff6d8',dir:'#a9baff',di:1.500,hemi:.9,star:1,rain:0,fire:20},intense:{top:'#14262b',bot:'#587f78',orb:'#d5f5e4',dir:'#b4f2dd',di:1.500,hemi:.95,star:0,rain:1,fire:16}};
+const KEY='osrs-client-v1';let s={fav:['plank','a1','humid','tang','yewu'],custom:[],trade:'instant',sort:'mine'},tab='fav',sel='plank',cur=null,world=null,sum=0,xps=0,acc=0,state='Using saved prices',seen={},names=null;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.fav)&&Array.isArray(o.custom))s={...s,...o}}catch{}
+s.custom.forEach(c=>Object.entries(c.items||{}).forEach(([i,v])=>I[i]||(I[i]=v)));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}},all=()=>[...LIB,...s.custom],get=i=>all().find(a=>a.id===i);
+const buy=i=>i==995?1:s.trade==='instant'?I[i][1]||I[i][2]||0:I[i][2]||I[i][1]||0,sell=i=>i==995?1:s.trade==='instant'?I[i][2]||I[i][1]||0:I[i][1]||I[i][2]||0,tax=i=>{const v=sell(i);return i==995||v<50?0:Math.min(5e6,Math.floor(v*.02))};
+const calc=a=>{const cost=a.ins.reduce((t,[i,q])=>t+buy(i)*q,0),gross=a.out.reduce((t,[i,q])=>t+sell(i)*q,0),tx=a.out.reduce((t,[i,q])=>t+tax(i)*q,0),gp=gross-tx-cost,lim=Math.min(...a.ins.map(([i,q])=>I[i][3]?I[i][3]/q:Infinity));return{cost,gross,tx,gp,gph:gp*a.aph,min:lim/a.aph*60}};
+const icon=a=>{const [t,c]=a.look,o='stroke="#000" stroke-width="2.500" stroke-linejoin="round"',P={bow:`<path d="M11 7Q44 14 40 40" fill="none" stroke="#000" stroke-width="9"/><path d="M11 7Q44 14 40 40" fill="none" stroke="${c}" stroke-width="5"/><path d="M11 7L40 40" stroke="#fff" stroke-width="1.500"/>`,dart:`<path d="M9 39L32 16" stroke="#000" stroke-width="8"/><path d="M9 39L32 16" stroke="#a97a45" stroke-width="4"/><path d="M43 5L37 23 25 11z" fill="${c}" ${o}/><path d="M5 43l2-13 11 11z" fill="#fff" ${o}/>`,plank:`<path d="M6 32L34 6l9 8L15 41z" fill="${c}" ${o}/><path d="M12 31L35 11" stroke="#0005" stroke-width="2"/>`,bar:`<path d="M5 34l9-16h21l8 16z" fill="${c}" ${o}/><path d="M14 18l-3 7h26l-2-7z" fill="#fff6"/>`,leather:`<path d="M10 9l9 4 10-4 9 8-4 9 5 11-12 3-9-4-9 4-3-13 5-7z" fill="${c}" ${o}/>`,clay:`<path d="M8 32l6-15 12-6 13 9 2 14-12 7H15z" fill="${c}" ${o}/><path d="M14 17l12-6 4 9-11 6z" fill="#fff4"/>`,coins:[[14,33],[33,34],[24,29],[17,21],[31,22],[24,14]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="6" fill="${c}" ${o}/><ellipse cx="${x-2}" cy="${y-1}" rx="4" ry="2" fill="#fff8"/>`).join('')};return`<svg viewBox="0 0 48 48" aria-hidden="true">${P[t]||P.coins}</svg>`};
+const cls=v=>v<0?'down':'up',say=(t,c='')=>{const d=document.createElement('div');d.textContent=t;d.className=c;$('log').append(d);while($('log').children.length>5)$('log').firstChild.remove()};
+const row=(a,add)=>{const c=calc(a),on=!add&&a.id===sel,f=s.fav.includes(a.id),was=seen[a.id];const hit=!add&&was!==undefined&&was!==c.gp;if(!add)seen[a.id]=c.gp;
+return`<div class="rowx ${on?'on':''}"><button type="button" class="sel num" data-do="${add?'toggle':'sel'}" data-id="${a.id}" aria-pressed="${add?f:on}">${icon(a)}<span><b>${esc(a.name)}</b><small>${add?(f?'In favourites':'Add to favourites'):a.lvl?`${a.skill} ${a.lvl}`:'Custom activity'}</small></span><span class="v ${cls(c.gp)} ${hit?'hit':''}">${k(c.gp,1)}<small>per ${esc(a.unit)}</small></span><span class="v ${cls(c.gph)}">${k(c.gph,1)}<small>per hour</small></span></button>${on?`<div class="det num">${a.ins.map(([i,q])=>`<div class="ln"><span>${N(q)} x ${esc(I[i][0])}</span><span>-${N(buy(i)*q)}</span></div>`).join('')}${a.out.map(([i,q])=>`<div class="ln"><span>Get ${N(q)} x ${esc(I[i][0])}</span><span>+${N(sell(i)*q)}</span></div>`).join('')}${c.tx?`<div class="ln"><span>GE tax</span><span>-${N(c.tx)}</span></div>`:''}<div class="ln t"><span>Profit per ${esc(a.unit)}</span><span>${N(c.gp)} gp</span></div><div class="ln"><span>${N(a.aph)} an hour${a.xp?`, ${k(a.xp*a.aph)} XP`:''}</span><span>${c.min<240?`Buy limit lasts ${Math.max(1,Math.round(c.min))} min`:'No buy limit problem'}</span></div><div class="act"><button class="btn" data-do="up" data-id="${a.id}">Move up</button><button class="btn" data-do="toggle" data-id="${a.id}">Remove</button></div></div>`:''}</div>`};
+const itemRow='<div class="it"><input list="dl" class="nm" placeholder="Item name" aria-label="Item name" autocomplete="off"><input class="qt" type="number" min="0.01" step="any" value="1" aria-label="Quantity"></div>';
+function side(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.value===tab));
+if(tab==='fav'){let l=s.fav.map(get).filter(Boolean);if(s.sort!=='mine')l=l.sort((a,b)=>calc(b)[s.sort]-calc(a)[s.sort]);$('pan').innerHTML=`<div class="opt"><label>Order<select id="so"><option value="mine">My order</option><option value="gph">Profit per hour</option><option value="gp">Profit per cast</option></select></label><label>Trading<select id="tr"><option value="instant">Buy and sell instantly</option><option value="patient">Wait for better offers</option></select></label></div>`+(l.map(a=>row(a)).join('')||'<p>No favourites yet. Open Activities to add some.</p>');$('so').value=s.sort;$('tr').value=s.trade}
+else if(tab==='add')$('pan').innerHTML=all().sort((a,b)=>calc(b).gph-calc(a).gph).map(a=>row(a,1)).join('');
+else $('pan').innerHTML=`<form class="mk" id="mk"><p>Track any money-maker that isn't in Activities. Enter what it uses and makes, and we'll work out the profit from live prices.</p><label>Name<input id="cn" maxlength="40" required placeholder="Alching battlestaves"></label><div class="two"><label>Measured per<select id="cu"><option>cast</option><option>action</option><option>kill</option><option>run</option><option>trip</option></select></label><label>How many an hour<input id="ca" type="number" min="1" max="100000" value="1200" required></label></div><fieldset><legend>Uses</legend><div id="ui">${itemRow+itemRow}</div><button type="button" class="btn" data-do="more" data-id="ui">Add another item</button></fieldset><fieldset><legend>Makes</legend><div id="uo">${itemRow}</div><button type="button" class="btn" data-do="more" data-id="uo">Add another item</button></fieldset><p class="fine">For gold, such as an alch payout or a fee, use the item name Coins.</p><p id="msg" role="alert"></p><button class="btn main">Add to favourites</button></form>`}
+function draw(){const l=s.fav.map(get).filter(Boolean),a=l.find(x=>x.id===sel)||l[0]||null;sel=a?a.id:null;if(tab!=='new'||!$('mk'))side();
+if(!a){cur=null;$('nm').textContent='No favourites';$('rq').textContent=$('big').textContent=$('ses').textContent='';return}
+const c=calc(a);$('nm').textContent=a.name;$('rq').textContent=a.lvl?`Requires level ${a.lvl} ${a.skill}`:'Your own activity';$('big').innerHTML=`<span class="${cls(c.gph)}">${k(c.gph,1)}</span> gp/hr`;
+if(!cur||cur.id!==a.id){sum=xps=acc=0;cur=a;ses();world&&world.show(a)}cur=a}
+const ses=()=>{$('ses').textContent=`${k(sum,1)} gp${cur&&cur.xp?` and ${k(xps)} XP`:''} since you started watching`};
+const act=()=>{const g=calc(cur).gp;sum+=g;xps+=cur.xp||0;ses();say(`${cur.say} ${g<0?'Loss':'Profit'}: ${N(Math.abs(g))} gp.`,g<0?'b':'g');const at=world&&world.act();if(at){const d=document.createElement('div');d.className='drop num';d.textContent=cur.xp?`+${cur.xp} XP`:`${k(g,1)} gp`;d.style.transform=`translate(${at[0]}px,${at[1]}px)`;document.querySelector('.view').append(d);setTimeout(()=>d.remove(),1500)}};
+let stamp=0;const status=()=>{$('px').textContent=stamp?`Live prices, checked ${Math.round((Date.now()-stamp)/1e3)} seconds ago`:state};
+async function live(){try{const r=await fetch(API+'latest');if(!r.ok)throw 0;const d=(await r.json()).data,first=!stamp,used=new Set(s.fav.map(get).filter(Boolean).flatMap(a=>[...a.ins,...a.out].map(x=>String(x[0]))));
+for(const i in I){const q=d[i];if(!q||i==995)continue;const o=I[i][1];if(q.high)I[i][1]=q.high;if(q.low)I[i][2]=q.low;if(!first&&used.has(i)&&q.high&&q.high!==o)say(`${I[i][0]} ${q.high>o?'rose':'fell'} to ${N(q.high)} gp.`,'n')}
+stamp=Date.now();if(first)say('Live Grand Exchange prices loaded.','n')}catch{if(!stamp)state='Could not reach live prices, using saved ones from 29 December'}status();draw()}
+const mapping=async()=>{if(names)return names;const r=await fetch(API+'mapping');if(!r.ok)throw 0;names=new Map([['coins',{id:995,name:'Coins',limit:0}]]);(await r.json()).forEach(x=>names.set(x.name.toLowerCase(),x));return names};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.value;side();if(tab==='new')mapping().catch(()=>$('msg')&&($('msg').textContent='Item list could not load. Check your connection.'))};
+$('pan').addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(!b)return;const {do:o,id}=b.dataset,n=s.fav.indexOf(id);
+if(o==='more'){$(id).insertAdjacentHTML('beforeend',itemRow);return}if(o==='sel')sel=id;if(o==='toggle'){if(n<0){s.fav.push(id);say(`${get(id).name} added to your favourites.`,'n');world&&world.party()}else s.fav.splice(n,1)}if(o==='up'){s.sort='mine';if(n>0)s.fav.splice(n-1,2,id,s.fav[n-1])}save();draw();const q=$('pan').querySelector(`[data-id="${id}"]`);q&&q.focus({preventScroll:true})});
+$('pan').addEventListener('change',e=>{if(e.target.id==='so')s.sort=e.target.value;else if(e.target.id==='tr'){s.trade=e.target.value;seen={}}else return;save();draw()});
+$('pan').addEventListener('input',e=>{if(!e.target.classList.contains('nm')||!names)return;const v=e.target.value.toLowerCase();$('dl').replaceChildren(...(v.length<2?[]:[...names.values()].filter(x=>x.name.toLowerCase().includes(v)).sort((a,b)=>a.name.length-b.name.length).slice(0,25).map(x=>new Option('',x.name))))});
+$('pan').addEventListener('submit',async e=>{e.preventDefault();const fail=t=>{$('msg').textContent=t};try{const m=await mapping(),items={},read=i=>[...$(i).children].map(r=>[r.querySelector('.nm').value.trim(),+r.querySelector('.qt').value]).filter(x=>x[0]).map(([n,q])=>{const x=m.get(n.toLowerCase());if(!x)throw Error(`No tradeable item is called "${n}".`);if(!(q>0))throw Error('Quantities must be above zero.');I[x.id]||(I[x.id]=[x.name,0,0,x.limit||0]);items[x.id]=I[x.id];return[x.id,q]});
+const ins=read('ui'),out=read('uo');if(!out.length)return fail('Add at least one item that it makes.');const a={id:'c'+Date.now(),name:$('cn').value.trim(),skill:'Magic',lvl:0,xp:0,style:'relaxed',unit:$('cu').value,aph:Math.max(1,+$('ca').value),ins,out,items,look:['coins','#ffcc33','rock','#e04fd0'],say:`You finish one ${$('cu').value}.`};
+fail('Getting prices');await live();if([...ins,...out].some(([i])=>i!=995&&!I[i][1]&&!I[i][2]))return fail('One of those items has no price yet.');s.custom.push(a);s.fav.unshift(a.id);sel=a.id;tab='fav';save();draw();side();say(`${a.name} added to your favourites.`,'n');world&&world.party()}catch(x){fail(x.message||'Could not load the item list.')}});
+try{world=buildWorld($('gl'),MOOD,calm)}catch(e){console.error('3D scene unavailable: '+e.message);document.querySelector('.view').style.background='linear-gradient(#2f7fd0,#5f9a45)'}
+init(()=>{});say('Welcome to Copilot.');status();draw();live();setInterval(live,60000);setInterval(status,1000);
+setInterval(()=>{if(cur&&!document.hidden){acc+=.1;const t=3600/cur.aph;if(acc>=t){acc-=t;act()}}},100);
+}</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Shopping list</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{--bg:#7a1f2b;--card:#fffdf8;--ink:#fff;--line:#c98d95;--acc:#ffd9a0;--accink:#3d0d14;--up:#0a6137;--down:#a31212;--r:6px;--font:"Segoe UI",system-ui,sans-serif}
+input,select,dialog{color:#2a1216}dialog{--ink:#2a1216;--acc:#7a1f2b;--accink:#fff}
+.g{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;padding:24px max(16px,5vw) 48px;max-width:1240px;margin:auto}
+h1{font-size:clamp(34px,5vw,52px);margin-bottom:24px}.f{display:grid;gap:16px}
+.p{background:#fffdf8;color:#2a1216;padding:28px;box-shadow:12px 12px 0 #4f111a}
+.p h2{font-size:26px;margin-bottom:12px}
+.it{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px dashed #a08a8d}
+.it input{width:22px;height:22px;min-height:22px;accent-color:#7a1f2b}.it label{font-size:18px}.it small{font-size:14px}
+.tt{display:flex;justify-content:space-between;padding:8px 0}.tt.z{font-size:26px;font-weight:700}
+@media(max-width:780px){.g{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><strong>Copilot</strong><span data-auth></span></header>
+<div class="g"><section><h1>What to buy before you start</h1><div class="f"><label>Method<select id="m"></select></label><div data-seg="style"></div><div class="two"><label>Hours<input data-pref="hours" type="number" min="0.5" max="24" step="0.5"></label><label>Budget (gp)<input data-pref="budget" type="number" min="0" step="100000"></label></div><p id="w" aria-live="polite"></p></div></section><section class="p num" id="b"></section></div>
+<p class="foot">Mockup. Prices are an OSRS Wiki snapshot from 29 December 2026; hourly rates are placeholder estimates. Not affiliated with Jagex.</p>
+<script src="mock.js"></script><script>{
+const {k,p,rows,init}=MOCK,$=i=>document.getElementById(i),N=n=>Math.round(n).toLocaleString('en-US');let sel;
+const draw=()=>{const r=rows().filter(m=>m.lvl<=p.level),m=r.find(x=>x.id===sel)||r[0];$('m').innerHTML=r.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+if(!m){$('b').innerHTML='<h2>Nothing to buy</h2><p>No method fits this style at your level.</p>';$('w').textContent='';return}$('m').value=m.id;
+const want=m.aph*p.hours,lim=m.limitActions*Math.ceil(p.hours/4),bud=p.budget/m.cost,a=Math.floor(Math.min(want,lim,bud)),q=a*m.qty;
+$('w').textContent=a>=Math.floor(want)?'This covers your whole session.':`${lim<bud?'Buy limits':'Your budget'} will only cover ${k(a/m.aph*60)} minutes.`;
+$('b').innerHTML=`<h2>${m.name}</h2>`+m.ins.map((i,n)=>`<div class="it"><input type="checkbox" id="i${n}"><label for="i${n}">${i[0]}<small>${i[1]} gp each</small></label><b>${N(q)}</b></div>`).join('')+`<div class="tt" style="margin-top:14px"><span>Cost</span><span>${N(a*m.cost)} gp</span></div><div class="tt"><span>Sells for</span><span>${N(q*m.sell)} gp</span></div><div class="tt"><span>GE tax</span><span>${N(a*m.tax)} gp</span></div><div class="tt z"><span>${m.gp<0?'Loss':'Profit'}</span><span class="${m.gp<0?'down':'up'}">${N(Math.abs(a*m.gp))} gp</span></div><div class="tt"><span>XP gained</span><span>${N(a*m.xp)}</span></div>`};
+$('m').onchange=e=>{sel=e.target.value;draw()};init(draw);
+}</script>
+
+</body>
+</html>

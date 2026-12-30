@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>iPhone app</title>
+<link rel="stylesheet" href="mock.css">
+<style>
+:root{--bg:#d9e6df;--card:#fff;--ink:#11201a;--line:#b4c2bb;--acc:#0b6b4a;--accink:#fff;--up:#0b6b4a;--down:#b3261e;--r:12px;--font:-apple-system,"Segoe UI",system-ui,sans-serif}
+h1{font-size:32px;padding:12px 16px 0;text-align:center}
+.ph{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;padding:28px 16px}
+figure{margin:0;width:min(350px,100%)}figcaption{text-align:center;margin-top:10px}
+.s{height:700px;background:#f4f7f5;border:10px solid #10151a;border-radius:46px;overflow:hidden;display:flex;flex-direction:column}
+.in{padding:28px 18px;overflow-y:auto;flex:1}.in h2{font-size:28px;margin-bottom:14px}
+.wel{background:#0b6b4a;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.wel h2{font-size:38px;line-height:1.08}.wel>svg{width:100%}.wel .mail{border-color:#fff;color:#fff}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row b+span{font-weight:700}.row small{font-size:14px}.lock{opacity:.6}
+.tab{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:#fff;padding-bottom:12px}
+.tab span{text-align:center;padding:14px 0;font-size:14px}.tab .on{font-weight:700;color:var(--acc)}
+.ok{background:#fff;color:#0b6b4a;padding:10px;border-radius:10px;text-align:center}
+</style>
+</head>
+<body data-ios=1>
+<h1>One app for iPhone and Android</h1>
+<div class="ph">
+<figure><div class="s"><div class="in wel"><h2>Know what to train next</h2>
+<svg viewBox="0 0 300 200" aria-hidden="true"><path d="M70 10Q230 100 70 190" fill="none" stroke="#e8c27a" stroke-width="13" stroke-linecap="round"/><path d="M70 10V190" stroke="#fff" stroke-width="2"/><path d="M30 100H255" stroke="#fff" stroke-width="5"/><path d="M248 84l34 16-34 16z" fill="#fff"/><path d="M30 100l-18-15h24l16 15-16 15H12z" fill="#ffd34d"/></svg>
+<div><p class="ok" id="ok" hidden></p><div data-login-here></div></div></div></div><figcaption>Sign in. Android shows Google and email.</figcaption></figure>
+<figure><div class="s"><div class="in"><h2>Fletching</h2><div data-seg="style"></div><div id="b"></div></div><div class="tab"><span class="on">Methods</span><span>Route</span><span>You</span></div></div><figcaption>Methods</figcaption></figure>
+<figure><div class="s"><div class="in"><h2>You</h2><div data-prefs-here></div></div><div class="tab"><span>Methods</span><span>Route</span><span class="on">You</span></div></div><figcaption>Preferences</figcaption></figure>
+</div>
+<p class="foot">Mockup. Prices are an OSRS Wiki snapshot from 29 December 2026; hourly rates are placeholder estimates. Not affiliated with Jagex.</p>
+<script src="mock.js"></script><script>{
+const {k,p,rows,init,STYLES}=MOCK,$=i=>document.getElementById(i);
+init(()=>{$('ok').hidden=!p.user;$('ok').textContent='Signed in with '+p.user;$('ok').style.marginBottom='12px';
+$('b').innerHTML=rows().map(m=>`<div class="row num ${m.lvl>p.level?'lock':''}"><b>${m.name}</b><span class="${m.gp<0?'down':'up'}">${k(m.gph,1)}</span><small>${m.lvl>p.level?'Unlocks at '+m.lvl:STYLES[m.style]+', '+m.tick.toLowerCase()}</small><small>${k(m.xph)} XP/h</small></div>`).join('')});
+}</script>
+
+</body>
+</html>
