@@ -68,6 +68,10 @@ The engine in `packages/core` works this way. Leave out options that change prof
 - **Log basket:** leave out. Estimated 0 to 4% per hour at a bank, needs the sack, and doesn't help with vouchers.
 - Magic Imbue (82) and Vengeance (94) can be cast between planks for extra XP.
 
+## Web app status
+
+Working on 30 December 2026: live prices, favourites, Plank Make for 7 woods with ways, vouchers and own speed, custom activities, buy limit and trade volume warnings. Saved in the browser only. No accounts, database or hosting yet. Custom activities can be deleted but not edited.
+
 ## Mockup status
 
 `client.html` needs `mock.js`, `mock.css`, `world.js` and an internet connection. Prices are live.
@@ -80,11 +84,12 @@ The engine in `packages/core` works this way. Leave out options that change prof
 ## Next steps
 
 1. Add the rest of the Magic list with speeds and source links, for the user to check.
-2. Build the server (cached live prices) and the web app, starting with the favourites dashboard.
+2. Get feedback on the first web version, then deploy it. Set `PRICE_USER_AGENT` to something with contact details first.
 3. Accounts: Google and email sign-in, synced preferences.
 4. Friends use it, then add more skills, then build the mobile apps.
 
 ## Open questions
 
-- Is `client.html` the direction to build?
+- Does the first web version, based on `client.html`, look right?
+- How many ticks does emptying the plank sack add when banking? The code guesses 2.
 - Which Plank Make setup does the user use?

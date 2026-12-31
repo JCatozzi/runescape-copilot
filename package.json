@@ -5,7 +5,9 @@
   "packageManager": "pnpm@12.31.0",
   "engines": { "node": ">=26" },
   "scripts": {
-    "check": "turbo run typecheck test",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "check": "turbo run typecheck test build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck"
   },

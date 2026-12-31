@@ -93,9 +93,41 @@ export interface Profit {
   actionsPerHour: number;
   profitPerHour: number;
   xpPerHour: number;
+  lines: ProfitLine[];
 }
 
 export type Result =
   | { ok: true; value: Profit }
   | { ok: false; reason: "missing-prices"; items: ItemId[] }
   | { ok: false; reason: "impossible-speed"; maxActionsPerHour: number };
+
+/** One line of the profit breakdown. */
+export interface ProfitLine {
+  side: "uses" | "makes";
+  item: ItemId;
+  quantity: number;
+  /** Price of one item, before tax. */
+  price: number;
+}
+
+/** What the server knows about an item right now. */
+export interface MarketItem extends Price {
+  id: ItemId;
+  name: string;
+  /** How many you can buy every 4 hours. null when unknown. */
+  buyLimit: number | null;
+  /** Trades in the last 24 hours. null when unknown. */
+  dailyVolume: number | null;
+}
+
+export interface ItemName {
+  id: ItemId;
+  name: string;
+}
+
+/** Response of GET /api/:game/market. */
+export interface MarketResponse {
+  /** When the prices were fetched, in milliseconds since 1970. */
+  updatedAt: number;
+  items: MarketItem[];
+}

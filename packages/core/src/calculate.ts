@@ -6,6 +6,7 @@ import type {
   ItemId,
   Price,
   Prices,
+  ProfitLine,
   Result,
   Setup,
   TradeMode,
@@ -46,6 +47,13 @@ function pickChoices(activity: Activity, picked: Record<string, string>): Choice
     if (!choice) throw new Error(`${activity.id} option ${option.id} has no choice "${id}"`);
     return choice;
   });
+}
+
+/** Adds up repeated items, such as the extra plank from a voucher. */
+function merge(amounts: ItemAmount[]): ItemAmount[] {
+  const totals = new Map<ItemId, number>();
+  for (const { item, quantity } of amounts) totals.set(item, (totals.get(item) ?? 0) + quantity);
+  return [...totals].map(([item, quantity]) => ({ item, quantity }));
 }
 
 /** Profit for one activity, done one particular way, at the given prices. */
@@ -92,17 +100,23 @@ export function calculate(
     return price ?? 0;
   };
 
-  const inputs: ItemAmount[] = [...activity.inputs, ...choices.flatMap((c) => c.addInputs ?? [])];
-  const outputs: ItemAmount[] = [...activity.outputs, ...choices.flatMap((c) => c.addOutputs ?? [])];
+  const inputs: ItemAmount[] = merge([...activity.inputs, ...choices.flatMap((c) => c.addInputs ?? [])]);
+  const outputs: ItemAmount[] = merge([...activity.outputs, ...choices.flatMap((c) => c.addOutputs ?? [])]);
 
   let cost = 0;
-  for (const { item, quantity } of inputs) cost += priceOf(item, buyPrice) * quantity;
+  const lines: ProfitLine[] = [];
+  for (const { item, quantity } of inputs) {
+    const price = priceOf(item, buyPrice);
+    cost += price * quantity;
+    lines.push({ side: "uses", item, quantity, price });
+  }
 
   let revenue = 0;
   let tax = 0;
   for (const { item, quantity } of outputs) {
     const price = priceOf(item, sellPrice);
     revenue += price * quantity;
+    lines.push({ side: "makes", item, quantity, price });
     if (item !== rules.currency) tax += rules.taxPerItem(item, price) * quantity;
   }
 
@@ -119,6 +133,7 @@ export function calculate(
       actionsPerHour,
       profitPerHour: profitPerAction * actionsPerHour,
       xpPerHour: activity.xpPerAction * actionsPerHour,
+      lines,
     },
   };
 }
