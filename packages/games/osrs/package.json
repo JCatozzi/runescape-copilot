@@ -1,0 +1,10 @@
+{
+  "name": "@copilot/osrs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": { "typecheck": "tsc", "test": "vitest run" },
+  "dependencies": { "@copilot/core": "workspace:*" },
+  "devDependencies": { "vitest": "^5.1.2" }
+}

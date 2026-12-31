@@ -1,6 +1,6 @@
 # Plan
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 ## What we're building
 
@@ -10,7 +10,8 @@ A fully customizable OSRS helper. It shows how profitable activities are at curr
 
 - OSRS only at first, built so RS3 or new games can be added later.
 - Monorepo that will hold a server, web app, iOS app and Android app.
-- The web app is the first release.
+- The web app is the first release and must work well on phones. Expo apps for iOS and Android come after friends have used it.
+- **Stack:** TypeScript, pnpm workspaces, Turborepo, Hono on Node, Postgres with Drizzle, React with Vite and Tailwind, Better Auth, Expo, Zod, Vitest. Confirmed 30 December 2026.
 - Accounts with saved preferences. Sign in with Google and email, plus Apple on iOS.
 - A dashboard of favourite activities, including custom ones, showing profit per cast and per hour at any moment.
 - The first ten mockups were rejected.
@@ -18,7 +19,6 @@ A fully customizable OSRS helper. It shows how profitable activities are at curr
 
 ## Proposed, not confirmed
 
-- **Stack:** TypeScript, pnpm workspaces, Turborepo, Hono on Node, Postgres with Drizzle, React with Vite and Tailwind, Expo for iOS and Android, Zod, Vitest.
 - **Layout:** `apps/server`, `apps/web`, `apps/mobile`, `packages/core` (works for any game), `packages/games/osrs`. `core` never imports a specific game. Items, methods, prices and preferences all carry a game ID, and so do routes (`/osrs/...`).
 - **Design direction:** `design/mockups/client.html`, an OSRS-style game client. The user asked for changes to it but hasn't explicitly approved it.
 - Offer Apple sign-in on the web too, so iPhone users aren't locked out there.
@@ -51,11 +51,11 @@ An activity has **ways to do it** (autocast, manual, 2-tick) and **options** (ge
 
 Work out hourly rates from ticks per action, items per trip and banking time. Don't store one fixed rate per combination. A tick is 0.6 s, so N ticks can't beat 6000 / N actions an hour; use that to reject impossible rates.
 
-Leave out options that change profit by less than about 5%.
+The engine in `packages/core` works this way. Leave out options that change profit by less than about 5%.
 
 **Filling the list:** import recipes and guides automatically, draft the different ways from wiki text with source links, have a person check each one, then let users enter their own speed.
 
-**Profit:** 2% GE tax per item, rounded down, none on items under 50 gp, capped at 5m per item. Confirm the tax rules and the exempt item list before launch.
+**Profit:** 2% GE tax per item, rounded down, none on items under 50 gp, capped at 5m per item. Tax rules and the exempt list came from the wiki on 30 December 2026 and are in `packages/games/osrs`. Recheck before launch.
 
 ### Worked example: Plank Make
 
@@ -63,7 +63,7 @@ Leave out options that change profit by less than about 5%.
 - Autocast: 6 ticks, up to 1,000 an hour, about 940 realistic.
 - Manual: 3 ticks, up to about 1,850 an hour.
 - Mahogany made about 460 gp per cast on 29 December 2026.
-- **Sawmill vouchers:** 2 planks per log if there's room, worth about 1,985 gp per cast before the voucher's cost. Voucher price not checked yet.
+- **Sawmill vouchers:** 2 planks per log if there's room. A voucher cost about 4,400 gp on 30 December 2026, so buying them loses about 1,950 gp per mahogany cast. Rosewood is the exception: about +400 gp with a voucher, -630 without.
 - **Plank sack:** holds 28 planks, not logs. Its value here is making room for voucher planks.
 - **Log basket:** leave out. Estimated 0 to 4% per hour at a bank, needs the sack, and doesn't help with vouchers.
 - Magic Imbue (82) and Vengeance (94) can be cast between planks for extra XP.
@@ -79,14 +79,12 @@ Leave out options that change profit by less than about 5%.
 
 ## Next steps
 
-1. Add Autocast / Manual and Sawmill vouchers (with or without plank sack) to Plank Make in the mockup.
-2. Draft the Magic list: every money-making spell with autocast and manual speeds and source links, for the user to check.
-3. Confirm the stack and design, then set up the monorepo.
-4. Build the web app, starting with the favourites dashboard.
+1. Add the rest of the Magic list with speeds and source links, for the user to check.
+2. Build the server (cached live prices) and the web app, starting with the favourites dashboard.
+3. Accounts: Google and email sign-in, synced preferences.
+4. Friends use it, then add more skills, then build the mobile apps.
 
 ## Open questions
 
 - Is `client.html` the direction to build?
-- Is the stack OK?
 - Which Plank Make setup does the user use?
-- Commit the mockups and docs, and push to GitHub?
